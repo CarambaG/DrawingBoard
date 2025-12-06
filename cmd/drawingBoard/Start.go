@@ -2,6 +2,7 @@ package main
 
 import (
 	"DrawingBoard/internal/config"
+	"DrawingBoard/internal/handlers"
 	"DrawingBoard/internal/server"
 	"context"
 	"log"
@@ -18,7 +19,11 @@ func QuickStart() {
 		log.Printf("Error loading config: %v", err)
 	}
 
-	mux := server.SetupRoutes(handler)
+	hub := server.NewHub()
+	go hub.Run()
+
+	handler := handlers.NewHandlers()
+	mux := server.SetupRoutes(handler, hub)
 
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("./web/static"))))
 
