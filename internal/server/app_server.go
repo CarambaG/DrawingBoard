@@ -6,15 +6,11 @@ import (
 	"net/http"
 )
 
-type Handler interface {
-	ServeHTTP(http.ResponseWriter, *http.Request)
-}
-
 type AppServer struct {
 	HTTPServer *http.Server
 }
 
-func NewAppServer(cfg *config.Config, handler Handler) *AppServer {
+func NewAppServer(cfg *config.Config, handler http.Handler) *AppServer {
 	return &AppServer{
 		HTTPServer: &http.Server{
 			Addr:    cfg.HTTPServer.HTTPHost + ":" + cfg.HTTPServer.HTTPPort,
@@ -23,12 +19,7 @@ func NewAppServer(cfg *config.Config, handler Handler) *AppServer {
 	}
 }
 
-func (s *AppServer) Run() {
-	go func() {
-		log.Printf("App link: http://%s\n", s.HTTPServer.Addr)
-
-		if err := s.HTTPServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			log.Printf("App server error: %s\n", err)
-		}
-	}()
+func (s *AppServer) Start() error {
+	log.Printf("App link: http://%s\n", s.HTTPServer.Addr)
+	return s.HTTPServer.ListenAndServe()
 }

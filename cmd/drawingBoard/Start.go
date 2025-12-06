@@ -2,10 +2,10 @@ package main
 
 import (
 	"DrawingBoard/internal/config"
-	"DrawingBoard/internal/handlers"
 	"DrawingBoard/internal/server"
 	"context"
 	"log"
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
@@ -18,11 +18,14 @@ func QuickStart() {
 		log.Printf("Error loading config: %v", err)
 	}
 
-	handler := handlers.NewHandlers()
 	mux := server.SetupRoutes(handler)
 
+	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("./web/static"))))
+
 	appServer := server.NewAppServer(cfg, mux)
-	appServer.Run()
+	if err = appServer.Start(); err != nil {
+		log.Printf("Error starting server: %v", err)
+	}
 
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, os.Interrupt, syscall.SIGTERM)

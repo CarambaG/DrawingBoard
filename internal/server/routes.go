@@ -5,10 +5,11 @@ import (
 	"net/http"
 )
 
-func SetupRoutes(h *handlers.Handlers) http.Handler {
+func SetupRoutes(h *handlers.Handlers, hub *Hub) http.Handler {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /health", h.HeatlhHandler)
+	mux.HandleFunc("GET /", h.DrawingBoardHandler)
 
 	return mux
 }
